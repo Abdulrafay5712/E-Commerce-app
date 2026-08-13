@@ -23,7 +23,7 @@ class BackgroundCurvePainter extends CustomPainter {
         _color = color;
 
   @override
-  void paint(canvas, size) {
+  void paint(Canvas canvas, Size size) {
     // Paint two cubic bezier curves using various linear interpolations based off of the `_normalizedY` value
     final norm = LinearPointCurve(0.5, 2.0).transform(_normalizedY) / 5;
 

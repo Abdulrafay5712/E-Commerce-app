@@ -3,8 +3,8 @@ import 'package:flutter_ecommerce_app/src/themes/light_color.dart';
 import 'package:flutter_ecommerce_app/src/widgets/BottomNavigationBar/bottom_curved_Painter.dart';
 
 class CustomBottomNavigationBar extends StatefulWidget {
-  final Function(int) onIconPresedCallback;
-  CustomBottomNavigationBar({Key key, this.onIconPresedCallback})
+  final Function(int)? onIconPresedCallback;
+  const CustomBottomNavigationBar({Key? key, this.onIconPresedCallback})
       : super(key: key);
 
   @override
@@ -16,8 +16,9 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar>
     with TickerProviderStateMixin {
   int _selectedIndex = 0;
 
-  AnimationController _xController;
-  AnimationController _yController;
+  late AnimationController _xController;
+  late AnimationController _yController;
+
   @override
   void initState() {
     _xController = AnimationController(
@@ -42,9 +43,7 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar>
   }
 
   double _indexToPosition(int index) {
-    // Calculate button positions based off of their
-    // index (works with `MainAxisAlignment.spaceAround`)
-    const buttonCount = 4.0;
+    const buttonCount = 5.0;
     final appWidth = MediaQuery.of(context).size.width;
     final buttonsWidth = _getButtonContainerWidth();
     final startX = (appWidth - buttonsWidth) / 2;
@@ -63,25 +62,25 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar>
   Widget _icon(IconData icon, bool isEnable, int index) {
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.all(Radius.circular(50)),
+        borderRadius: const BorderRadius.all(Radius.circular(50)),
         onTap: () {
           _handlePressed(index);
         },
         child: AnimatedContainer(
-          duration: Duration(milliseconds: 500),
+          duration: const Duration(milliseconds: 500),
           alignment: isEnable ? Alignment.topCenter : Alignment.center,
           child: AnimatedContainer(
               height: isEnable ? 40 : 20,
-              duration: Duration(milliseconds: 300),
+              duration: const Duration(milliseconds: 300),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                   color: isEnable ? LightColor.orange : Colors.white,
                   boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: isEnable ? Color(0xfffeece2) : Colors.white,
+                      color: isEnable ? const Color(0xfffeece2) : Colors.white,
                       blurRadius: 10,
                       spreadRadius: 5,
-                      offset: Offset(5, 5),
+                      offset: const Offset(5, 5),
                     ),
                   ],
                   shape: BoxShape.circle),
@@ -106,21 +105,23 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar>
             begin: Curves.easeInExpo.transform(_yController.value),
             end: inCurve.transform(_yController.value),
           ).transform(_yController.velocity.sign * 0.5 + 0.5),
-          Theme.of(context).backgroundColor),
+          Theme.of(context).colorScheme.surface),
     );
   }
 
   double _getButtonContainerWidth() {
     double width = MediaQuery.of(context).size.width;
-    if (width > 400.0) {
-      width = 400.0;
+    if (width > 500.0) {
+      width = 500.0;
     }
     return width;
   }
 
   void _handlePressed(int index) {
     if (_selectedIndex == index || _xController.isAnimating) return;
-    widget.onIconPresedCallback(index);
+    if (widget.onIconPresedCallback != null) {
+      widget.onIconPresedCallback!(index);
+    }
     setState(() {
       _selectedIndex = index;
     });
@@ -128,20 +129,20 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar>
     _yController.value = 1.0;
     _xController.animateTo(
         _indexToPosition(index) / MediaQuery.of(context).size.width,
-        duration: Duration(milliseconds: 620));
+        duration: const Duration(milliseconds: 620));
     Future.delayed(
-      Duration(milliseconds: 500),
+      const Duration(milliseconds: 500),
       () {
-        _yController.animateTo(1.0, duration: Duration(milliseconds: 1200));
+        _yController.animateTo(1.0, duration: const Duration(milliseconds: 1200));
       },
     );
-    _yController.animateTo(0.0, duration: Duration(milliseconds: 300));
+    _yController.animateTo(0.0, duration: const Duration(milliseconds: 300));
   }
 
   @override
   Widget build(BuildContext context) {
     final appSize = MediaQuery.of(context).size;
-    final height = 60.0;
+    const height = 60.0;
     return Container(
       width: appSize.width,
       height: 60,
@@ -164,8 +165,9 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar>
               children: <Widget>[
                 _icon(Icons.home, _selectedIndex == 0, 0),
                 _icon(Icons.search, _selectedIndex == 1, 1),
-                _icon(Icons.card_travel, _selectedIndex == 2, 2),
+                _icon(Icons.shopping_cart, _selectedIndex == 2, 2),
                 _icon(Icons.favorite_border, _selectedIndex == 3, 3),
+                _icon(Icons.person, _selectedIndex == 4, 4),
               ],
             ),
           ),

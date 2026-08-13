@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 extension OnPressed on Widget {
-  Widget ripple(Function onPressed,
+  Widget ripple(VoidCallback? onPressed,
           {BorderRadiusGeometry borderRadius =
               const BorderRadius.all(Radius.circular(5))}) =>
       Stack(
@@ -14,7 +14,7 @@ extension OnPressed on Widget {
             bottom: 0,
             child: TextButton(
                 style: ButtonStyle(
-                    shape: MaterialStateProperty.all(
+                    shape: WidgetStateProperty.all(
                   RoundedRectangleBorder(borderRadius: borderRadius),
                 )),
                 onPressed: () {

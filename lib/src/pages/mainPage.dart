@@ -1,23 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_ecommerce_app/src/pages/home_page.dart';
 import 'package:flutter_ecommerce_app/src/pages/shopping_cart_page.dart';
+import 'package:flutter_ecommerce_app/src/pages/favorites_page.dart';
+import 'package:flutter_ecommerce_app/src/pages/profile_page.dart';
 import 'package:flutter_ecommerce_app/src/themes/light_color.dart';
 import 'package:flutter_ecommerce_app/src/themes/theme.dart';
 import 'package:flutter_ecommerce_app/src/widgets/BottomNavigationBar/bottom_navigation_bar.dart';
 import 'package:flutter_ecommerce_app/src/widgets/title_text.dart';
 import 'package:flutter_ecommerce_app/src/widgets/extentions.dart';
 
-class MainPage extends StatefulWidget {
-  MainPage({Key key, this.title}) : super(key: key);
+import 'package:flutter_ecommerce_app/src/pages/search_page.dart';
 
-  final String title;
+class MainPage extends StatefulWidget {
+  const MainPage({Key? key, this.title}) : super(key: key);
+
+  final String? title;
 
   @override
   _MainPageState createState() => _MainPageState();
 }
 
 class _MainPageState extends State<MainPage> {
-  bool isHomePageSelected = true;
+  int _selectedIndex = 0;
+
+  final List<Widget> _pages = [
+    const MyHomePage(),
+    const SearchPage(),
+    const ShoppingCartPage(),
+    const FavoritesPage(),
+    const ProfilePage(),
+  ];
+
   Widget _appBar() {
     return Container(
       padding: AppTheme.padding,
@@ -29,11 +42,11 @@ class _MainPageState extends State<MainPage> {
             child: _icon(Icons.sort, color: Colors.black54),
           ),
           ClipRRect(
-            borderRadius: BorderRadius.all(Radius.circular(13)),
+            borderRadius: const BorderRadius.all(Radius.circular(13)),
             child: Container(
               decoration: BoxDecoration(
-                color: Theme.of(context).backgroundColor,
-                boxShadow: <BoxShadow>[
+                color: Theme.of(context).colorScheme.surface,
+                boxShadow: const <BoxShadow>[
                   BoxShadow(
                       color: Color(0xfff8f8f8),
                       blurRadius: 10,
@@ -42,7 +55,11 @@ class _MainPageState extends State<MainPage> {
               ),
               child: Image.asset("assets/user.png"),
             ),
-          ).ripple(() {}, borderRadius: BorderRadius.all(Radius.circular(13)))
+          ).ripple(() {
+            setState(() {
+              _selectedIndex = 4;
+            });
+          }, borderRadius: const BorderRadius.all(Radius.circular(13)))
         ],
       ),
     );
@@ -50,117 +67,98 @@ class _MainPageState extends State<MainPage> {
 
   Widget _icon(IconData icon, {Color color = LightColor.iconColor}) {
     return Container(
-      padding: EdgeInsets.all(10),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(13)),
-          color: Theme.of(context).backgroundColor,
+          borderRadius: const BorderRadius.all(Radius.circular(13)),
+          color: Theme.of(context).colorScheme.surface,
           boxShadow: AppTheme.shadow),
       child: Icon(
         icon,
         color: color,
       ),
-    ).ripple(() {}, borderRadius: BorderRadius.all(Radius.circular(13)));
-  }
-
-  Widget _title() {
-    return Container(
-        margin: AppTheme.padding,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                TitleText(
-                  text: isHomePageSelected ? 'Our' : 'Shopping',
-                  fontSize: 27,
-                  fontWeight: FontWeight.w400,
-                ),
-                TitleText(
-                  text: isHomePageSelected ? 'Products' : 'Cart',
-                  fontSize: 27,
-                  fontWeight: FontWeight.w700,
-                ),
-              ],
-            ),
-            Spacer(),
-            !isHomePageSelected
-                ? Container(
-                  padding: EdgeInsets.all(10),
-                  child: Icon(
-                      Icons.delete_outline,
-                      color: LightColor.orange,
-                    ),
-                ).ripple(() {}, borderRadius: BorderRadius.all(Radius.circular(13)))
-                : SizedBox()
-          ],
-        ));
+    ).ripple(() {}, borderRadius: const BorderRadius.all(Radius.circular(13)));
   }
 
   void onBottomIconPressed(int index) {
-    if (index == 0 || index == 1) {
-      setState(() {
-        isHomePageSelected = true;
-      });
-    } else {
-      setState(() {
-        isHomePageSelected = false;
-      });
-    }
+    setState(() {
+      _selectedIndex = index;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.of(context).size.width > 600;
+
     return Scaffold(
       body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            SingleChildScrollView(
-              child: Container(
-                height: AppTheme.fullHeight(context) - 50,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color(0xfffbfbfb),
-                      Color(0xfff7f7f7),
-                    ],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
+        child: Row(
+          children: [
+            if (isDesktop)
+              NavigationRail(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: (index) {
+                  setState(() {
+                    _selectedIndex = index;
+                  });
+                },
+                labelType: NavigationRailLabelType.all,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                selectedIconTheme: const IconThemeData(color: LightColor.orange),
+                unselectedIconTheme: const IconThemeData(color: LightColor.grey),
+                destinations: const [
+                  NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home')),
+                  NavigationRailDestination(icon: Icon(Icons.search), label: Text('Search')),
+                  NavigationRailDestination(icon: Icon(Icons.shopping_cart), label: Text('Cart')),
+                  NavigationRailDestination(icon: Icon(Icons.favorite), label: Text('Favorites')),
+                  NavigationRailDestination(icon: Icon(Icons.person), label: Text('Profile')),
+                ],
+              ),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  SingleChildScrollView(
+                    child: Container(
+                      height: AppTheme.fullHeight(context) - (isDesktop ? 0 : 50),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Color(0xfffbfbfb),
+                            Color(0xfff7f7f7),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          _appBar(),
+                          Expanded(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 300),
+                              child: _pages[_selectedIndex],
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _appBar(),
-                    _title(),
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: Duration(milliseconds: 300),
-                        switchInCurve: Curves.easeInToLinear,
-                        switchOutCurve: Curves.easeOutBack,
-                        child: isHomePageSelected
-                            ? MyHomePage()
-                            : Align(
-                                alignment: Alignment.topCenter,
-                                child: ShoppingCartPage(),
-                              ),
+                  if (!isDesktop)
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: CustomBottomNavigationBar(
+                        onIconPresedCallback: onBottomIconPressed,
                       ),
                     )
-                  ],
-                ),
+                ],
               ),
             ),
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: CustomBottomNavigationBar(
-                onIconPresedCallback: onBottomIconPressed,
-              ),
-            )
           ],
         ),
       ),
     );
   }
 }
+

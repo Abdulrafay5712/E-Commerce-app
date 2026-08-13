@@ -5,36 +5,39 @@ import 'light_color.dart';
 class AppTheme {
   const AppTheme();
   static ThemeData lightTheme = ThemeData(
-      backgroundColor: LightColor.background,
       primaryColor: LightColor.background,
-      cardTheme: CardTheme(color: LightColor.background),
-      textTheme: TextTheme(bodyText1: TextStyle(color: LightColor.black)),
-      iconTheme: IconThemeData(color: LightColor.iconColor),
-      bottomAppBarColor: LightColor.background,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: LightColor.background,
+        surface: LightColor.background,
+      ),
+      cardTheme: const CardThemeData(color: LightColor.background),
+      textTheme: const TextTheme(bodyLarge: TextStyle(color: LightColor.black)),
+      iconTheme: const IconThemeData(color: LightColor.iconColor),
+      bottomAppBarTheme: const BottomAppBarThemeData(color: LightColor.background),
       dividerColor: LightColor.lightGrey,
       primaryTextTheme:
-          TextTheme(bodyText1: TextStyle(color: LightColor.titleTextColor)));
+          const TextTheme(bodyLarge: TextStyle(color: LightColor.titleTextColor)));
 
-  static TextStyle titleStyle =
-      const TextStyle(color: LightColor.titleTextColor, fontSize: 16);
-  static TextStyle subTitleStyle =
-      const TextStyle(color: LightColor.subTitleTextColor, fontSize: 12);
+  static const TextStyle titleStyle =
+      TextStyle(color: LightColor.titleTextColor, fontSize: 16);
+  static const TextStyle subTitleStyle =
+      TextStyle(color: LightColor.subTitleTextColor, fontSize: 12);
 
-  static TextStyle h1Style =
-      const TextStyle(fontSize: 24, fontWeight: FontWeight.bold);
-  static TextStyle h2Style = const TextStyle(fontSize: 22);
-  static TextStyle h3Style = const TextStyle(fontSize: 20);
-  static TextStyle h4Style = const TextStyle(fontSize: 18);
-  static TextStyle h5Style = const TextStyle(fontSize: 16);
-  static TextStyle h6Style = const TextStyle(fontSize: 14);
+  static const TextStyle h1Style =
+      TextStyle(fontSize: 24, fontWeight: FontWeight.bold);
+  static const TextStyle h2Style = TextStyle(fontSize: 22);
+  static const TextStyle h3Style = TextStyle(fontSize: 20);
+  static const TextStyle h4Style = TextStyle(fontSize: 18);
+  static const TextStyle h5Style = TextStyle(fontSize: 16);
+  static const TextStyle h6Style = TextStyle(fontSize: 14);
 
-  static List<BoxShadow> shadow = <BoxShadow>[
+  static const List<BoxShadow> shadow = <BoxShadow>[
     BoxShadow(color: Color(0xfff8f8f8), blurRadius: 10, spreadRadius: 15),
   ];
 
-  static EdgeInsets padding =
-      const EdgeInsets.symmetric(horizontal: 20, vertical: 10);
-  static EdgeInsets hPadding = const EdgeInsets.symmetric(
+  static const EdgeInsets padding =
+      EdgeInsets.symmetric(horizontal: 20, vertical: 10);
+  static const EdgeInsets hPadding = EdgeInsets.symmetric(
     horizontal: 10,
   );
 

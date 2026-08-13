@@ -6,12 +6,11 @@ import 'package:flutter_ecommerce_app/src/widgets/title_text.dart';
 import 'package:flutter_ecommerce_app/src/widgets/extentions.dart';
 
 class ProductIcon extends StatelessWidget {
-  // final String imagePath;
-  // final String text;
   final ValueChanged<Category> onSelected;
   final Category model;
-  ProductIcon({Key key, this.model, this.onSelected}) : super(key: key);
+  ProductIcon({Key? key, required this.model, required this.onSelected}) : super(key: key);
 
+  @override
   Widget build(BuildContext context) {
     return model.id == null
         ? Container(width: 5)
@@ -40,12 +39,12 @@ class ProductIcon extends StatelessWidget {
               ),
               child: Row(
                 children: <Widget>[
-                  model.image != null ? Image.asset(model.image) : SizedBox(),
+                  model.image != null ? Image.asset(model.image!) : SizedBox(),
                   model.name == null
                       ? Container()
                       : Container(
                           child: TitleText(
-                            text: model.name,
+                            text: model.name!,
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
                           ),

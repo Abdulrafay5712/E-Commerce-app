@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_ecommerce_app/src/model/data.dart';
+import 'package:flutter_ecommerce_app/src/model/product.dart';
 import 'package:flutter_ecommerce_app/src/themes/light_color.dart';
 import 'package:flutter_ecommerce_app/src/themes/theme.dart';
 import 'package:flutter_ecommerce_app/src/widgets/title_text.dart';
 import 'package:flutter_ecommerce_app/src/widgets/extentions.dart';
 
 class ProductDetailPage extends StatefulWidget {
-  ProductDetailPage({Key key}) : super(key: key);
+  final Product? product;
+  const ProductDetailPage({Key? key, this.product}) : super(key: key);
 
   @override
   _ProductDetailPageState createState() => _ProductDetailPageState();
@@ -14,13 +16,16 @@ class ProductDetailPage extends StatefulWidget {
 
 class _ProductDetailPageState extends State<ProductDetailPage>
     with TickerProviderStateMixin {
-  AnimationController controller;
-  Animation<double> animation;
+  late AnimationController controller;
+  late Animation<double> animation;
+  String selectedSize = "US 7";
+  Color selectedColor = LightColor.yellowColor;
+
   @override
   void initState() {
     super.initState();
     controller =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 300));
+        AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
     animation = Tween<double>(begin: 0, end: 1).animate(
         CurvedAnimation(parent: controller, curve: Curves.easeInToLinear));
     controller.forward();
@@ -32,7 +37,6 @@ class _ProductDetailPageState extends State<ProductDetailPage>
     super.dispose();
   }
 
-  bool isLiked = true;
   Widget _appBar() {
     return Container(
       padding: AppTheme.padding,
@@ -49,13 +53,15 @@ class _ProductDetailPageState extends State<ProductDetailPage>
               Navigator.of(context).pop();
             },
           ),
-          _icon(isLiked ? Icons.favorite : Icons.favorite_border,
-              color: isLiked ? LightColor.red : LightColor.lightGrey,
+          _icon(widget.product?.isliked ?? false ? Icons.favorite : Icons.favorite_border,
+              color: widget.product?.isliked ?? false ? LightColor.red : LightColor.lightGrey,
               size: 15,
               padding: 12,
               isOutLine: false, onPressed: () {
             setState(() {
-              isLiked = !isLiked;
+              if (widget.product != null) {
+                widget.product!.isliked = !widget.product!.isliked;
+              }
             });
           }),
         ],
@@ -69,21 +75,20 @@ class _ProductDetailPageState extends State<ProductDetailPage>
     double size = 20,
     double padding = 10,
     bool isOutLine = false,
-    Function onPressed,
+    VoidCallback? onPressed,
   }) {
     return Container(
       height: 40,
       width: 40,
       padding: EdgeInsets.all(padding),
-      // margin: EdgeInsets.all(padding),
       decoration: BoxDecoration(
         border: Border.all(
             color: LightColor.iconColor,
             style: isOutLine ? BorderStyle.solid : BorderStyle.none),
-        borderRadius: BorderRadius.all(Radius.circular(13)),
+        borderRadius: const BorderRadius.all(Radius.circular(13)),
         color:
-            isOutLine ? Colors.transparent : Theme.of(context).backgroundColor,
-        boxShadow: <BoxShadow>[
+            isOutLine ? Colors.transparent : Theme.of(context).colorScheme.surface,
+        boxShadow: const <BoxShadow>[
           BoxShadow(
               color: Color(0xfff8f8f8),
               blurRadius: 5,
@@ -96,14 +101,14 @@ class _ProductDetailPageState extends State<ProductDetailPage>
       if (onPressed != null) {
         onPressed();
       }
-    }, borderRadius: BorderRadius.all(Radius.circular(13)));
+    }, borderRadius: const BorderRadius.all(Radius.circular(13)));
   }
 
   Widget _productImage() {
     return AnimatedBuilder(
       builder: (context, child) {
         return AnimatedOpacity(
-          duration: Duration(milliseconds: 500),
+          duration: const Duration(milliseconds: 500),
           opacity: animation.value,
           child: child,
         );
@@ -113,11 +118,11 @@ class _ProductDetailPageState extends State<ProductDetailPage>
         alignment: Alignment.bottomCenter,
         children: <Widget>[
           TitleText(
-            text: "AIP",
+            text: widget.product?.category?.substring(0, 1).toUpperCase() ?? "A",
             fontSize: 160,
             color: LightColor.lightGrey,
           ),
-          Image.asset('assets/show_1.png')
+          Image.asset(widget.product?.image ?? 'assets/show_1.png')
         ],
       ),
     );
@@ -125,7 +130,7 @@ class _ProductDetailPageState extends State<ProductDetailPage>
 
   Widget _categoryWidget() {
     return Container(
-      margin: EdgeInsets.symmetric(vertical: 0),
+      margin: const EdgeInsets.symmetric(vertical: 0),
       width: AppTheme.fullWidth(context),
       height: 80,
       child: Row(
@@ -139,14 +144,13 @@ class _ProductDetailPageState extends State<ProductDetailPage>
   Widget _thumbnail(String image) {
     return AnimatedBuilder(
       animation: animation,
-      //  builder: null,
       builder: (context, child) => AnimatedOpacity(
         opacity: animation.value,
-        duration: Duration(milliseconds: 500),
+        duration: const Duration(milliseconds: 500),
         child: child,
       ),
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 10),
+        margin: const EdgeInsets.symmetric(horizontal: 10),
         child: Container(
           height: 40,
           width: 50,
@@ -154,11 +158,10 @@ class _ProductDetailPageState extends State<ProductDetailPage>
             border: Border.all(
               color: LightColor.grey,
             ),
-            borderRadius: BorderRadius.all(Radius.circular(13)),
-            // color: Theme.of(context).backgroundColor,
+            borderRadius: const BorderRadius.all(Radius.circular(13)),
           ),
           child: Image.asset(image),
-        ).ripple(() {}, borderRadius: BorderRadius.all(Radius.circular(13))),
+        ).ripple(() {}, borderRadius: const BorderRadius.all(Radius.circular(13))),
       ),
     );
   }
@@ -171,7 +174,7 @@ class _ProductDetailPageState extends State<ProductDetailPage>
       builder: (context, scrollController) {
         return Container(
           padding: AppTheme.padding.copyWith(bottom: 0),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(40),
                 topRight: Radius.circular(40),
@@ -183,42 +186,42 @@ class _ProductDetailPageState extends State<ProductDetailPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.max,
               children: <Widget>[
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
                 Container(
                   alignment: Alignment.center,
                   child: Container(
                     width: 50,
                     height: 5,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                         color: LightColor.iconColor,
                         borderRadius: BorderRadius.all(Radius.circular(10))),
                   ),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Container(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      TitleText(text: "NIKE AIR MAX 200", fontSize: 25),
+                      TitleText(text: widget.product?.name ?? "Product", fontSize: 25),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: <Widget>[
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: <Widget>[
-                              TitleText(
+                              const TitleText(
                                 text: "\$ ",
                                 fontSize: 18,
                                 color: LightColor.red,
                               ),
                               TitleText(
-                                text: "240",
+                                text: widget.product?.price?.toString() ?? "0",
                                 fontSize: 25,
                               ),
                             ],
                           ),
-                          Row(
+                          const Row(
                             children: <Widget>[
                               Icon(Icons.star,
                                   color: LightColor.yellowColor, size: 17),
@@ -236,17 +239,11 @@ class _ProductDetailPageState extends State<ProductDetailPage>
                     ],
                   ),
                 ),
-                SizedBox(
-                  height: 20,
-                ),
+                const SizedBox(height: 20),
                 _availableSize(),
-                SizedBox(
-                  height: 20,
-                ),
+                const SizedBox(height: 20),
                 _availableColor(),
-                SizedBox(
-                  height: 20,
-                ),
+                const SizedBox(height: 20),
                 _description(),
               ],
             ),
@@ -260,16 +257,16 @@ class _ProductDetailPageState extends State<ProductDetailPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        TitleText(
+        const TitleText(
           text: "Available Size",
           fontSize: 14,
         ),
-        SizedBox(height: 20),
+        const SizedBox(height: 20),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: <Widget>[
             _sizeWidget("US 6"),
-            _sizeWidget("US 7", isSelected: true),
+            _sizeWidget("US 7"),
             _sizeWidget("US 8"),
             _sizeWidget("US 9"),
           ],
@@ -278,53 +275,50 @@ class _ProductDetailPageState extends State<ProductDetailPage>
     );
   }
 
-  Widget _sizeWidget(String text, {bool isSelected = false}) {
+  Widget _sizeWidget(String text) {
+    bool isSelected = selectedSize == text;
     return Container(
-      padding: EdgeInsets.all(10),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         border: Border.all(
             color: LightColor.iconColor,
             style: !isSelected ? BorderStyle.solid : BorderStyle.none),
-        borderRadius: BorderRadius.all(Radius.circular(13)),
+        borderRadius: const BorderRadius.all(Radius.circular(13)),
         color:
-            isSelected ? LightColor.orange : Theme.of(context).backgroundColor,
+            isSelected ? LightColor.orange : Theme.of(context).colorScheme.surface,
       ),
       child: TitleText(
         text: text,
         fontSize: 16,
         color: isSelected ? LightColor.background : LightColor.titleTextColor,
       ),
-    ).ripple(() {}, borderRadius: BorderRadius.all(Radius.circular(13)));
+    ).ripple(() {
+      setState(() {
+        selectedSize = text;
+      });
+    }, borderRadius: const BorderRadius.all(Radius.circular(13)));
   }
 
   Widget _availableColor() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        TitleText(
-          text: "Available Size",
+        const TitleText(
+          text: "Available Color",
           fontSize: 14,
         ),
-        SizedBox(height: 20),
+        const SizedBox(height: 20),
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget>[
-            _colorWidget(LightColor.yellowColor, isSelected: true),
-            SizedBox(
-              width: 30,
-            ),
+            _colorWidget(LightColor.yellowColor),
+            const SizedBox(width: 30),
             _colorWidget(LightColor.lightBlue),
-            SizedBox(
-              width: 30,
-            ),
+            const SizedBox(width: 30),
             _colorWidget(LightColor.black),
-            SizedBox(
-              width: 30,
-            ),
+            const SizedBox(width: 30),
             _colorWidget(LightColor.red),
-            SizedBox(
-              width: 30,
-            ),
+            const SizedBox(width: 30),
             _colorWidget(LightColor.skyBlue),
           ],
         )
@@ -332,17 +326,25 @@ class _ProductDetailPageState extends State<ProductDetailPage>
     );
   }
 
-  Widget _colorWidget(Color color, {bool isSelected = false}) {
-    return CircleAvatar(
-      radius: 12,
-      backgroundColor: color.withAlpha(150),
-      child: isSelected
-          ? Icon(
-              Icons.check_circle,
-              color: color,
-              size: 18,
-            )
-          : CircleAvatar(radius: 7, backgroundColor: color),
+  Widget _colorWidget(Color color) {
+    bool isSelected = selectedColor == color;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedColor = color;
+        });
+      },
+      child: CircleAvatar(
+        radius: 12,
+        backgroundColor: color.withAlpha(150),
+        child: isSelected
+            ? Icon(
+                Icons.check_circle,
+                color: color,
+                size: 18,
+              )
+            : CircleAvatar(radius: 7, backgroundColor: color),
+      ),
     );
   }
 
@@ -350,32 +352,41 @@ class _ProductDetailPageState extends State<ProductDetailPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        TitleText(
-          text: "Available Size",
+        const TitleText(
+          text: "Description",
           fontSize: 14,
         ),
-        SizedBox(height: 20),
+        const SizedBox(height: 20),
         Text(AppData.description),
       ],
     );
   }
 
-  FloatingActionButton _flotingButton() {
+  FloatingActionButton _floatingButton() {
     return FloatingActionButton(
-      onPressed: () {},
+      onPressed: () {
+        if (widget.product != null) {
+          setState(() {
+            AppData.cartList.add(widget.product!);
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("${widget.product!.name} added to cart")),
+          );
+        }
+      },
       backgroundColor: LightColor.orange,
       child: Icon(Icons.shopping_basket,
-          color: Theme.of(context).floatingActionButtonTheme.backgroundColor),
+          color: Theme.of(context).colorScheme.onPrimary),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: _flotingButton(),
+      floatingActionButton: _floatingButton(),
       body: SafeArea(
         child: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
               gradient: LinearGradient(
             colors: [
               Color(0xfffbfbfb),

@@ -5,9 +5,14 @@ import 'package:flutter_ecommerce_app/src/themes/light_color.dart';
 import 'package:flutter_ecommerce_app/src/themes/theme.dart';
 import 'package:flutter_ecommerce_app/src/widgets/title_text.dart';
 
-class ShoppingCartPage extends StatelessWidget {
-  const ShoppingCartPage({Key key}) : super(key: key);
+class ShoppingCartPage extends StatefulWidget {
+  const ShoppingCartPage({Key? key}) : super(key: key);
 
+  @override
+  _ShoppingCartPageState createState() => _ShoppingCartPageState();
+}
+
+class _ShoppingCartPageState extends State<ShoppingCartPage> {
   Widget _cartItems() {
     return Column(children: AppData.cartList.map((x) => _item(x)).toList());
   }
@@ -15,6 +20,7 @@ class ShoppingCartPage extends StatelessWidget {
   Widget _item(Product model) {
     return Container(
       height: 80,
+      margin: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: <Widget>[
           AspectRatio(
@@ -51,13 +57,13 @@ class ShoppingCartPage extends StatelessWidget {
           Expanded(
               child: ListTile(
                   title: TitleText(
-                    text: model.name,
+                    text: model.name!,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
                   subtitle: Row(
                     children: <Widget>[
-                      TitleText(
+                      const TitleText(
                         text: '\$ ',
                         color: LightColor.red,
                         fontSize: 12,
@@ -68,17 +74,13 @@ class ShoppingCartPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  trailing: Container(
-                    width: 35,
-                    height: 35,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        color: LightColor.lightGrey.withAlpha(150),
-                        borderRadius: BorderRadius.circular(10)),
-                    child: TitleText(
-                      text: 'x${model.id}',
-                      fontSize: 12,
-                    ),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline, color: LightColor.red),
+                    onPressed: () {
+                      setState(() {
+                        AppData.cartList.remove(model);
+                      });
+                    },
                   )))
         ],
       ),
@@ -105,18 +107,22 @@ class ShoppingCartPage extends StatelessWidget {
 
   Widget _submitButton(BuildContext context) {
     return TextButton(
-      onPressed: () {},
+      onPressed: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Checking out...")),
+        );
+      },
       style: ButtonStyle(
-        shape: MaterialStateProperty.all(
+        shape: WidgetStateProperty.all(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         ),
-        backgroundColor: MaterialStateProperty.all<Color>(LightColor.orange),
+        backgroundColor: WidgetStateProperty.all<Color>(LightColor.orange),
       ),
       child: Container(
         alignment: Alignment.center,
-        padding: EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         width: AppTheme.fullWidth(context) * .75,
-        child: TitleText(
+        child: const TitleText(
           text: 'Next',
           color: LightColor.background,
           fontWeight: FontWeight.w500,
@@ -128,7 +134,7 @@ class ShoppingCartPage extends StatelessWidget {
   double getPrice() {
     double price = 0;
     AppData.cartList.forEach((x) {
-      price += x.price * x.id;
+      price += x.price!;
     });
     return price;
   }
@@ -141,12 +147,12 @@ class ShoppingCartPage extends StatelessWidget {
         child: Column(
           children: <Widget>[
             _cartItems(),
-            Divider(
+            const Divider(
               thickness: 1,
               height: 70,
             ),
             _price(),
-            SizedBox(height: 30),
+            const SizedBox(height: 30),
             _submitButton(context),
           ],
         ),
